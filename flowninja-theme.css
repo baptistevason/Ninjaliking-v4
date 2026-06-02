@@ -474,6 +474,12 @@ body.flowninja-theme {
     background: transparent;
 }
 
+/* Page project-detail : pleine largeur, padding réduit */
+.flowninja-theme[data-active-tab="project-detail"] .main-content {
+    max-width: 100%;
+    padding: 1.5rem 1.25rem;
+}
+
 /* ── PAGE HEADER ────────────────────────────────────────────── */
 .flowninja-theme .page-header {
     margin-bottom: 2rem;
