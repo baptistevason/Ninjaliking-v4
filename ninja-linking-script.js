@@ -1682,7 +1682,10 @@ const geoFootprintsData = {
         '"mot-clé" site:insee.fr',
         '"mot-clé" site:cnrs.fr',
         '"mot-clé" site:has-sante.fr',
-        '"mot-clé" filetype:pdf site:.fr "source :"'
+        '"mot-clé" filetype:pdf site:.fr "source :"',
+        '"mot-clé" site:youtube.com',
+        '"mot-clé" site:reddit.com',
+        '"mot-clé" site:linkedin.com'
     ],
     'formats-geo': [
         '"mot-clé" intitle:"qu\'est-ce que"',
