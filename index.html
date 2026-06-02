@@ -263,6 +263,10 @@
                         <i class="fas fa-robot"></i>
                         <span>IA</span>
                     </button>
+                    <button class="nav-btn" data-page="geo">
+                        <i class="fas fa-brain"></i>
+                        <span>GEO</span>
+                    </button>
                     <button class="nav-btn" data-page="projects">
                         <i class="fas fa-folder-open"></i>
                         <span>Projets</span>
@@ -362,6 +366,41 @@
                         </div>
                         <h3>✍️ Articles invités</h3>
                         <p>Opportunités d'articles invités</p>
+                    </div>
+                    <div class="category-card" data-category="pages-ressources">
+                        <div class="card-icon">
+                            <i class="fas fa-link"></i>
+                        </div>
+                        <h3>🔗 Pages ressources</h3>
+                        <p>Resource pages — technique white hat #1</p>
+                    </div>
+                    <div class="category-card" data-category="podcasts-interviews">
+                        <div class="card-icon">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <h3>🎙️ Podcasts & interviews</h3>
+                        <p>Backlinks via interventions experts</p>
+                    </div>
+                    <div class="category-card" data-category="presse-expert">
+                        <div class="card-icon">
+                            <i class="fas fa-newspaper"></i>
+                        </div>
+                        <h3>📰 Presse & expert</h3>
+                        <p>Demandes journalistes, HARO FR</p>
+                    </div>
+                    <div class="category-card" data-category="partenariats">
+                        <div class="card-icon">
+                            <i class="fas fa-handshake"></i>
+                        </div>
+                        <h3>🤝 Partenariats</h3>
+                        <p>Témoignages clients, co-branding</p>
+                    </div>
+                    <div class="category-card" data-category="infographies-etudes">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h3>📊 Infographies & études</h3>
+                        <p>Link bait via données visuelles</p>
                     </div>
                 </div>
 
@@ -468,6 +507,27 @@
                         </div>
                         <h3>🤝 Affiliation</h3>
                         <p>Programmes d'affiliation et partenariats</p>
+                    </div>
+                    <div class="category-card" data-category="geo-aeo">
+                        <div class="card-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h3>🧠 GEO / AEO</h3>
+                        <p>Contenus cités par les moteurs génératifs</p>
+                    </div>
+                    <div class="category-card" data-category="veille-actualites">
+                        <div class="card-icon">
+                            <i class="fas fa-rss"></i>
+                        </div>
+                        <h3>📡 Veille actualités</h3>
+                        <p>News et communiqués récents</p>
+                    </div>
+                    <div class="category-card" data-category="operateurs-avances">
+                        <div class="card-icon">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <h3>⚙️ Opérateurs avancés</h3>
+                        <p>AROUND, related:, exclusions</p>
                     </div>
                 </div>
 
@@ -620,6 +680,13 @@
                         <h3>📅 Filtres temporels</h3>
                         <p>Pour contenus récents</p>
                     </div>
+                    <div class="category-card" data-category="signalements-officiels">
+                        <div class="card-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h3>⚠️ Signalements officiels</h3>
+                        <p>Plaintes et signalements consommateurs</p>
+                    </div>
                 </div>
 
                 <!-- Sélection d'année (visible uniquement si des footprints avec année sont sélectionnés) -->
@@ -765,6 +832,115 @@
                         </div>
                     </div>
                     <div id="iaPromptsList" class="prompts-list"></div>
+                </div>
+            </div>
+
+            <!-- Page GEO -->
+            <div class="page" id="geo-page">
+                <div class="page-header">
+                    <h2>GEO — Generative Engine Optimization</h2>
+                    <p>Footprints pour positionner vos sites dans les réponses des LLM (ChatGPT, Perplexity, Gemini, Claude)</p>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-form">
+                        <input type="text" id="geoKeyword" placeholder="Entrez votre mot-clé ou marque...">
+                        <button onclick="generateGeoSearches('google')" class="btn btn-primary">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button onclick="generateGeoSearches('perplexity')" class="btn btn-primary">
+                            <i class="fas fa-bolt"></i> Perplexity
+                        </button>
+                        <button onclick="generateGeoSearches('bing')" class="btn btn-primary">
+                            <i class="fab fa-microsoft"></i> Bing
+                        </button>
+                    </div>
+                </div>
+
+                <div class="categories-grid">
+                    <div class="category-card" data-category="sources-autorite-llm">
+                        <div class="card-icon">
+                            <i class="fas fa-university"></i>
+                        </div>
+                        <h3>🏛️ Sources d'autorité LLM</h3>
+                        <p>Wikipedia, .gouv, .edu, institutions — sources privilégiées par les IA</p>
+                    </div>
+                    <div class="category-card" data-category="formats-geo">
+                        <div class="card-icon">
+                            <i class="fas fa-file-alt"></i>
+                        </div>
+                        <h3>📄 Formats GEO-friendly</h3>
+                        <p>Définitions, FAQ, guides — formats que les LLM citent en priorité</p>
+                    </div>
+                    <div class="category-card" data-category="eeat-expert">
+                        <div class="card-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <h3>🎓 E-E-A-T & expertise</h3>
+                        <p>Contenu expert signé — signal fort pour ChatGPT et Gemini</p>
+                    </div>
+                    <div class="category-card" data-category="donnees-citations">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>📈 Données & citations</h3>
+                        <p>Stats, études, baromètres — très cités dans les réponses IA</p>
+                    </div>
+                    <div class="category-card" data-category="netlinking-geo">
+                        <div class="card-icon">
+                            <i class="fas fa-project-diagram"></i>
+                        </div>
+                        <h3>🕸️ Netlinking GEO</h3>
+                        <p>Sources cibles pour améliorer la citation par les LLM</p>
+                    </div>
+                    <div class="category-card" data-category="presence-llm">
+                        <div class="card-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h3>👁️ Présence LLM</h3>
+                        <p>Auditer les mentions et la visibilité thématique dans les IA</p>
+                    </div>
+                    <div class="category-card" data-category="perplexity-gemini">
+                        <div class="card-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3>🤖 Perplexity & Gemini</h3>
+                        <p>Requêtes d'audit sur les moteurs IA directement</p>
+                    </div>
+                </div>
+
+                <div id="geoFootprintsSection" class="footprints-section" style="display: none;">
+                    <div class="footprints-header">
+                        <h3><i class="fas fa-brain"></i> Footprints GEO sélectionnés</h3>
+                        <div class="footprints-actions">
+                            <button class="btn btn-secondary" onclick="selectAllGeoFootprints()">
+                                <i class="fas fa-check-square"></i> Tout sélectionner
+                            </button>
+                            <button class="btn btn-secondary" onclick="deselectAllGeoFootprints()">
+                                <i class="fas fa-square"></i> Tout désélectionner
+                            </button>
+                            <button class="btn btn-primary" onclick="showFavorites()">
+                                <i class="fas fa-heart"></i> Mes favoris
+                            </button>
+                        </div>
+                    </div>
+                    <div id="geoFootprintsList" class="footprints-list"></div>
+                </div>
+
+                <!-- Section Favoris GEO -->
+                <div class="favorites-section" id="geoFavoritesSection" style="display: none;">
+                    <div class="favorites-header">
+                        <h3><i class="fas fa-heart"></i> Mes Footprints GEO Favoris</h3>
+                        <div class="favorites-actions">
+                            <button class="btn btn-secondary" onclick="hideFavorites()">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </button>
+                            <button class="btn btn-danger" onclick="clearAllFavorites()">
+                                <i class="fas fa-trash"></i> Vider les favoris
+                            </button>
+                        </div>
+                    </div>
+                    <div class="favorites-list" id="geoFavoritesList"></div>
                 </div>
             </div>
 

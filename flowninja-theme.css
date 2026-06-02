@@ -1136,6 +1136,14 @@ body.flowninja-theme {
     --tab-shadow: rgba(55, 65, 81, .18);
 }
 
+.flowninja-theme[data-active-tab="geo"] {
+    --tab-color:  #b45309;
+    --tab-rgb:    180, 83, 9;
+    --tab-tint:   #fffbeb;
+    --tab-border: #fde68a;
+    --tab-shadow: rgba(180, 83, 9, .18);
+}
+
 /* — Application des variables — */
 
 /* Icônes des cartes de catégorie */

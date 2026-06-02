@@ -780,6 +780,41 @@ const footprintsData = {
         '"mot-clé" "publiez vos contributions"',
         '"mot-clé" "proposez vos articles"',
         '"mot-clé" "soumettre un article" publication sur le site'
+    ],
+    'pages-ressources': [
+        '"mot-clé" intitle:"ressources utiles" "liens"',
+        '"mot-clé" intitle:"liens recommandés"',
+        '"mot-clé" inurl:/ressources/ "sites"',
+        '"mot-clé" "pages de ressources" "ajouter un lien"',
+        '"mot-clé" intitle:"outils recommandés"',
+        '"mot-clé" "liens utiles" inurl:/ressources/'
+    ],
+    'podcasts-interviews': [
+        '"mot-clé" inurl:/podcast/ "invité"',
+        '"mot-clé" intitle:"interview" "expert"',
+        '"mot-clé" "participez à notre podcast"',
+        '"mot-clé" "cherche intervenant" OR "cherche expert"',
+        '"mot-clé" "appel à experts" podcast'
+    ],
+    'presse-expert': [
+        '"mot-clé" "témoignage d\'expert" "contactez-nous"',
+        '"mot-clé" "recherche expert" "journaliste"',
+        '"mot-clé" "source experte" "répondre"',
+        '"mot-clé" "call for experts" OR "appel à experts"',
+        '"mot-clé" "contribution expert" inurl:/presse/'
+    ],
+    'partenariats': [
+        '"mot-clé" "devenez un cas client"',
+        '"mot-clé" "partagez votre témoignage"',
+        '"mot-clé" "contenu partenaire" "contribuer"',
+        '"mot-clé" intitle:"ils nous font confiance" inurl:/partenaires/',
+        '"mot-clé" "co-rédaction" "proposez votre article"'
+    ],
+    'infographies-etudes': [
+        '"mot-clé" intitle:"infographie" "partager"',
+        '"mot-clé" "télécharger notre infographie"',
+        '"mot-clé" "selon notre étude" "citer"',
+        '"mot-clé" intitle:"baromètre" OR intitle:"observatoire"'
     ]
 };
 
@@ -787,12 +822,17 @@ const footprintsData = {
 let favoriteFootprints = JSON.parse(localStorage.getItem('favoriteFootprints') || '[]');
 let favoriteSerpFootprints = JSON.parse(localStorage.getItem('favoriteSerpFootprints') || '[]');
 let favoriteEreputationFootprints = JSON.parse(localStorage.getItem('favoriteEreputationFootprints') || '[]');
+let favoriteGeoFootprints = JSON.parse(localStorage.getItem('favoriteGeoFootprints') || '[]');
+
+// ===== ÉTAT SÉLECTION GEO =====
+let selectedGeoFootprints = [];
 
 // Fonction pour sauvegarder les favoris
 function saveFavorites() {
     localStorage.setItem('favoriteFootprints', JSON.stringify(favoriteFootprints));
     localStorage.setItem('favoriteSerpFootprints', JSON.stringify(favoriteSerpFootprints));
     localStorage.setItem('favoriteEreputationFootprints', JSON.stringify(favoriteEreputationFootprints));
+    localStorage.setItem('favoriteGeoFootprints', JSON.stringify(favoriteGeoFootprints));
 }
 
 // Fonction pour basculer l'état favori d'un footprint
@@ -819,6 +859,9 @@ function toggleFavorite(footprint, type) {
             break;
         case 'ereputation':
             favoritesArray = favoriteEreputationFootprints;
+            break;
+        case 'geo':
+            favoritesArray = favoriteGeoFootprints;
             break;
         default:
             console.error('❌ Type non reconnu:', type);
@@ -882,6 +925,8 @@ function checkIfFavorite(footprint, type) {
             return favoriteSerpFootprints.includes(footprint);
         case 'ereputation':
             return favoriteEreputationFootprints.includes(footprint);
+        case 'geo':
+            return favoriteGeoFootprints.includes(footprint);
         default:
             return false;
     }
@@ -1132,6 +1177,8 @@ function initializeApp() {
                 toggleEreputationCategory(card.dataset.category);
             } else if (card.closest('#ia-page')) {
                 toggleIaCategory(card.dataset.category);
+            } else if (card.closest('#geo-page')) {
+                toggleGeoCategory(card.dataset.category);
             } else {
                 toggleCategory(card.dataset.category);
             }
@@ -1302,8 +1349,10 @@ async function switchPage(pageId) {
         console.log('⭐ Page E-Réputation chargée');
     } else if (pageId === 'ia') {
         console.log('🧠 Page IA chargée');
+    } else if (pageId === 'geo') {
+        console.log('🌐 Page GEO chargée');
     }
-    
+
     console.log('✅ Changement de page terminé');
 }
 
@@ -1506,6 +1555,30 @@ const serpFootprintsData = {
         '"revenus d\'affiliation" "mot-clé"',
         '"affiliation commission" "mot-clé"',
         '"tableau de bord affilié" "mot-clé"'
+    ],
+    'geo-aeo': [
+        '"mot-clé" intitle:"qu\'est-ce que"',
+        '"mot-clé" intitle:"définition"',
+        '"mot-clé" intitle:"tout ce qu\'il faut savoir"',
+        '"mot-clé" "d\'après une étude"',
+        '"mot-clé" "selon les experts"',
+        '"mot-clé" site:wikipedia.org',
+        '"mot-clé" site:gouv.fr',
+        '"mot-clé" intitle:"chiffres clés" OR intitle:"statistiques"',
+        '"mot-clé" filetype:pdf site:.fr'
+    ],
+    'veille-actualites': [
+        '"mot-clé" inurl:/actualites/',
+        '"mot-clé" inurl:/news/',
+        '"mot-clé" intitle:"communiqué de presse"',
+        '"mot-clé" inurl:/presse/ "contact"',
+        '"mot-clé" after:2025-01-01 inurl:/blog/'
+    ],
+    'operateurs-avances': [
+        '"mot-clé" -site:wikipedia.org -site:amazon.fr',
+        '"mot-clé" AROUND(5) "avis"',
+        'related:concurrent.com "mot-clé"',
+        '"mot-clé" site:.fr intitle:"guide"'
     ]
 };
 
@@ -1516,6 +1589,10 @@ const ereputationFootprintsData = {
         '"mot-clé" site:avis-verifies.com',
         '"mot-clé" site:tripadvisor.fr',
         '"mot-clé" site:google.com inurl:/maps/place/',
+        '"mot-clé" site:g2.com',
+        '"mot-clé" site:capterra.fr',
+        '"mot-clé" site:getapp.fr',
+        '"mot-clé" site:glassdoor.fr',
         '"mot-clé" intitle:"avis"',
         '"mot-clé" intitle:"témoignages"',
         '"mot-clé" "retours clients"'
@@ -1545,7 +1622,10 @@ const ereputationFootprintsData = {
         '"mot-clé" site:linkedin.com',
         '"mot-clé" site:instagram.com',
         '"mot-clé" site:reddit.com',
-        '"mot-clé" site:quora.com'
+        '"mot-clé" site:quora.com',
+        '"mot-clé" site:youtube.com intitle:"avis"',
+        '"mot-clé" site:tiktok.com',
+        '"mot-clé" site:pinterest.fr'
     ],
     'contenus-autorite': [
         '"mot-clé" filetype:pdf',
@@ -1581,6 +1661,79 @@ const ereputationFootprintsData = {
         '"mot-clé" after:2024-01-01',
         '"mot-clé" before:2023-12-31',
         '"mot-clé" after:2023-01-01 before:2023-12-31'
+    ],
+    'signalements-officiels': [
+        '"mot-clé" site:signal.conso.gouv.fr',
+        '"mot-clé" site:economie.gouv.fr "signalement"',
+        '"mot-clé" "plainte" site:60millions-mag.com',
+        '"mot-clé" site:que-choisir.org',
+        '"mot-clé" "UFC-Que Choisir"'
+    ]
+};
+
+// ===== DONNÉES FOOTPRINTS GEO (LLM) =====
+const geoFootprintsData = {
+    'sources-autorite-llm': [
+        '"mot-clé" site:wikipedia.org',
+        '"mot-clé" site:gouv.fr',
+        '"mot-clé" site:.edu',
+        '"mot-clé" site:.ac.fr',
+        '"mot-clé" site:who.int',
+        '"mot-clé" site:insee.fr',
+        '"mot-clé" site:cnrs.fr',
+        '"mot-clé" site:has-sante.fr',
+        '"mot-clé" filetype:pdf site:.fr "source :"'
+    ],
+    'formats-geo': [
+        '"mot-clé" intitle:"qu\'est-ce que"',
+        '"mot-clé" intitle:"définition"',
+        '"mot-clé" intitle:"comment fonctionne"',
+        '"mot-clé" intitle:"FAQ"',
+        '"mot-clé" intitle:"questions fréquentes"',
+        '"mot-clé" intitle:"guide complet" after:2024-01-01',
+        '"mot-clé" intitle:"tout ce qu\'il faut savoir"',
+        '"mot-clé" intitle:"avantages et inconvénients"'
+    ],
+    'eeat-expert': [
+        '"mot-clé" "rédigé par" "expert"',
+        '"mot-clé" "auteur" "certifié" OR "accrédité"',
+        '"mot-clé" "avis d\'expert" inurl:/blog/',
+        '"mot-clé" site:linkedin.com/pulse',
+        '"mot-clé" "par un spécialiste" inurl:/blog/',
+        '"mot-clé" "sources :" inurl:/article/'
+    ],
+    'donnees-citations': [
+        '"mot-clé" intitle:"chiffres clés"',
+        '"mot-clé" intitle:"statistiques" filetype:pdf',
+        '"mot-clé" "selon une étude"',
+        '"mot-clé" "d\'après les données"',
+        '"mot-clé" intitle:"baromètre"',
+        '"mot-clé" intitle:"observatoire"',
+        '"mot-clé" "%" "source :"',
+        '"mot-clé" intitle:"rapport" filetype:pdf'
+    ],
+    'netlinking-geo': [
+        '"mot-clé" "sources consultées"',
+        '"mot-clé" "bibliographie" inurl:/article/',
+        '"mot-clé" "pour aller plus loin" "liens"',
+        '"mot-clé" "ressources recommandées"',
+        '"mot-clé" intitle:"ressources" "liens utiles"',
+        '"mot-clé" inurl:/wiki/ "références"'
+    ],
+    'presence-llm': [
+        '"mot-clé" "est souvent cité"',
+        '"mot-clé" "est reconnu comme"',
+        '"mot-clé" "référence dans son domaine"',
+        '"mot-clé" "recommandé par des experts"',
+        '"mot-clé" "d\'après les spécialistes"',
+        '"mot-clé" "selon les professionnels"'
+    ],
+    'perplexity-gemini': [
+        '"mot-clé" site:perplexity.ai',
+        '"mot-clé" "AI Overview" OR "aperçu IA"',
+        '"mot-clé" "intelligence artificielle" "selon"',
+        '"mot-clé" "ChatGPT" OR "Gemini" "recommande"',
+        '"mot-clé" "cité par l\'IA" OR "mentionné par l\'IA"'
     ]
 };
 
@@ -2106,6 +2259,117 @@ function deselectAllIaPrompts() {
 function updateIaPrompts() {
     if (selectedIaPrompts.length > 0) {
         renderIaPrompts();
+    }
+}
+
+// ===== FONCTIONS GEO (LLM) =====
+
+function toggleGeoCategory(category) {
+    const card = document.querySelector(`#geo-page [data-category="${category}"]`);
+    const footprintsSection = document.getElementById('geoFootprintsSection');
+
+    if (card.classList.contains('selected')) {
+        card.classList.remove('selected');
+        removeGeoFootprintsByCategory(category);
+    } else {
+        card.classList.add('selected');
+        addGeoFootprintsByCategory(category);
+    }
+
+    if (selectedGeoFootprints.length > 0) {
+        footprintsSection.style.display = 'block';
+        renderGeoFootprints();
+    } else {
+        footprintsSection.style.display = 'none';
+    }
+}
+
+function addGeoFootprintsByCategory(category) {
+    const footprints = geoFootprintsData[category] || [];
+    footprints.forEach(footprint => {
+        if (!selectedGeoFootprints.includes(footprint)) {
+            selectedGeoFootprints.push(footprint);
+        }
+    });
+}
+
+function removeGeoFootprintsByCategory(category) {
+    const footprints = geoFootprintsData[category] || [];
+    selectedGeoFootprints = selectedGeoFootprints.filter(fp => !footprints.includes(fp));
+}
+
+function renderGeoFootprints() {
+    const footprintsList = document.getElementById('geoFootprintsList');
+    footprintsList.innerHTML = '';
+
+    selectedGeoFootprints.forEach(footprint => {
+        const item = document.createElement('div');
+        item.className = 'footprint-item';
+        const escapedFootprint = footprint.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        item.innerHTML = `
+            <input type="checkbox" class="footprint-checkbox" data-footprint="${escapedFootprint}">
+            <span class="footprint-text">${footprint}</span>
+            <button class="favorite-btn" data-footprint="${escapedFootprint}" data-type="geo" title="Ajouter aux favoris">
+                <i class="fas fa-heart"></i>
+            </button>
+        `;
+        footprintsList.appendChild(item);
+    });
+
+    updateAllFavoriteButtons();
+}
+
+function generateGeoSearches(engine) {
+    const keyword = document.getElementById('geoKeyword').value.trim();
+    if (!keyword) { alert('Veuillez entrer un mot-clé.'); return; }
+
+    const checkedBoxes = document.querySelectorAll('#geoFootprintsList .footprint-checkbox:checked');
+    if (checkedBoxes.length === 0) { alert('Veuillez sélectionner au moins un footprint.'); return; }
+
+    const checkedFootprints = Array.from(checkedBoxes).map(cb =>
+        (cb.dataset.footprint || '').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    );
+
+    const searches = checkedFootprints.map(fp => fp.replace(/mot-clé/g, keyword));
+
+    let baseUrl;
+    if (engine === 'perplexity') {
+        baseUrl = 'https://www.perplexity.ai/search?q=';
+    } else if (engine === 'bing') {
+        baseUrl = 'https://www.bing.com/search?q=';
+    } else {
+        baseUrl = 'https://www.google.com/search?q=';
+    }
+
+    searches.forEach(search => {
+        window.open(`${baseUrl}${encodeURIComponent(search)}`, '_blank');
+    });
+}
+
+function selectAllGeoFootprints() {
+    document.querySelectorAll('#geoFootprintsList .footprint-checkbox').forEach(cb => cb.checked = true);
+}
+
+function deselectAllGeoFootprints() {
+    document.querySelectorAll('#geoFootprintsList .footprint-checkbox').forEach(cb => cb.checked = false);
+}
+
+function removeGeoFootprint(footprint) {
+    selectedGeoFootprints = selectedGeoFootprints.filter(fp => fp !== footprint);
+    Object.keys(geoFootprintsData).forEach(category => {
+        const categoryFps = geoFootprintsData[category];
+        if (categoryFps.includes(footprint)) {
+            const hasOther = categoryFps.some(fp => selectedGeoFootprints.includes(fp));
+            if (!hasOther) {
+                const card = document.querySelector(`#geo-page [data-category="${category}"]`);
+                if (card) card.classList.remove('selected');
+            }
+        }
+    });
+    if (selectedGeoFootprints.length === 0) {
+        document.getElementById('geoFootprintsSection').style.display = 'none';
+    } else {
+        renderGeoFootprints();
     }
 }
 

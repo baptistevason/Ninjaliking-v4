@@ -499,6 +499,13 @@ body.flowninja-theme.dark-theme[data-active-tab] .footprint-item:hover {
     border-left-color: var(--tab-color);
 }
 
+/* ── COULEUR ONGLET GEO EN MODE SOMBRE ─────────────────────── */
+body.flowninja-theme.dark-theme[data-active-tab="geo"] .category-card.selected {
+    background: rgba(180, 83, 9, .12);
+    border-color: #b45309;
+    box-shadow: 0 0 0 2px rgba(180, 83, 9, .2);
+}
+
 /* ── BOUTONS CONTEXTUELS EN MODE SOMBRE ─────────────────────── */
 /* Specificity (0,4,1) > (0,3,0) — overrides flowninja-theme.css context rules */
 body.flowninja-theme.dark-theme .catalog-actions .btn-primary,
