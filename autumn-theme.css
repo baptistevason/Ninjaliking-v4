@@ -499,6 +499,25 @@ body.flowninja-theme.dark-theme[data-active-tab] .footprint-item:hover {
     border-left-color: var(--tab-color);
 }
 
+/* ── SPOTS BULK ACTIONS EN MODE SOMBRE ─────────────────────── */
+body.flowninja-theme.dark-theme .spots-bulk-actions {
+    background: rgba(31, 111, 235, .12);
+    border-color: rgba(31, 111, 235, .3);
+}
+
+body.flowninja-theme.dark-theme .spots-bulk-actions-info {
+    color: #388bfd;
+}
+
+body.flowninja-theme.dark-theme .project-spots-table tr.spot-selected td {
+    background: rgba(31, 111, 235, .08);
+}
+
+body.flowninja-theme.dark-theme .spot-select-checkbox,
+body.flowninja-theme.dark-theme #selectAllSpotsCheckbox {
+    accent-color: #388bfd;
+}
+
 /* ── COULEUR ONGLET GEO EN MODE SOMBRE ─────────────────────── */
 body.flowninja-theme.dark-theme[data-active-tab="geo"] .category-card.selected {
     background: rgba(180, 83, 9, .12);

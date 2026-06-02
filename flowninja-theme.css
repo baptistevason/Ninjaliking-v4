@@ -935,6 +935,34 @@ body.flowninja-theme {
     color: white;
 }
 
+/* ── SPOTS BULK ACTIONS ─────────────────────────────────────── */
+.flowninja-theme .spots-bulk-actions {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+}
+
+.flowninja-theme .spots-bulk-actions-info {
+    color: #1d4ed8;
+}
+
+.flowninja-theme .project-spots-table tr.spot-selected td {
+    background: #eff6ff;
+}
+
+/* Couleur de sélection selon l'onglet actif */
+.flowninja-theme[data-active-tab] .spots-bulk-actions {
+    background: rgba(var(--tab-rgb), .08);
+    border-color: rgba(var(--tab-rgb), .3);
+}
+
+.flowninja-theme[data-active-tab] .spots-bulk-actions-info {
+    color: var(--tab-color);
+}
+
+.flowninja-theme[data-active-tab] .project-spots-table tr.spot-selected td {
+    background: rgba(var(--tab-rgb), .07);
+}
+
 /* ── BULK ACTIONS ───────────────────────────────────────────── */
 .flowninja-theme .bulk-actions {
     background: white;

@@ -1315,10 +1315,25 @@
                             </div>
                         </div>
                         
+                        <!-- Barre de sélection en masse -->
+                        <div class="spots-bulk-actions" id="spotsBulkActions">
+                            <span class="spots-bulk-actions-info">
+                                <i class="fas fa-check-square"></i>
+                                <span id="selectedSpotsCount">0</span> spot(s) sélectionné(s)
+                            </span>
+                            <button class="btn btn-danger" onclick="deleteSelectedSpots()">
+                                <i class="fas fa-trash"></i> Supprimer la sélection
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearSpotSelection()">
+                                <i class="fas fa-times"></i> Annuler
+                            </button>
+                        </div>
+
                         <div class="project-spots-table-container">
                             <table class="project-spots-table" id="projectSpotsTable">
                                 <thead>
                                     <tr>
+                                        <th><input type="checkbox" id="selectAllSpotsCheckbox" onclick="toggleSelectAllSpots()" title="Tout sélectionner"></th>
                                         <th class="sortable" data-sort="url" onclick="sortSpotsTable('url')">SITE</th>
                                         <th>URL CIBLE</th>
                                         <th class="sortable" data-sort="type" onclick="sortSpotsTable('type')">TYPE</th>

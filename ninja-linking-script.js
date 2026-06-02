@@ -3101,6 +3101,82 @@ function loadProjectSpots(projectId) {
     }
 }
 
+// ===== SÉLECTION EN MASSE DES SPOTS =====
+let selectedSpotIds = [];
+
+function updateSpotsBulkBar() {
+    const bar = document.getElementById('spotsBulkActions');
+    const counter = document.getElementById('selectedSpotsCount');
+    const selectAllCb = document.getElementById('selectAllSpotsCheckbox');
+    if (!bar) return;
+    counter.textContent = selectedSpotIds.length;
+    if (selectedSpotIds.length > 0) {
+        bar.classList.add('visible');
+    } else {
+        bar.classList.remove('visible');
+    }
+    // État de la checkbox "tout sélectionner"
+    if (selectAllCb) {
+        selectAllCb.checked = selectedSpotIds.length === projectSpots.length && projectSpots.length > 0;
+        selectAllCb.indeterminate = selectedSpotIds.length > 0 && selectedSpotIds.length < projectSpots.length;
+    }
+}
+
+function toggleSpotSelection(spotId) {
+    const idx = selectedSpotIds.indexOf(spotId);
+    if (idx > -1) {
+        selectedSpotIds.splice(idx, 1);
+    } else {
+        selectedSpotIds.push(spotId);
+    }
+    // Mettre à jour la classe visuelle de la ligne
+    const row = document.querySelector(`tr[data-spot-id="${spotId}"]`);
+    if (row) row.classList.toggle('spot-selected', selectedSpotIds.includes(spotId));
+    updateSpotsBulkBar();
+}
+
+function toggleSelectAllSpots() {
+    const cb = document.getElementById('selectAllSpotsCheckbox');
+    if (cb.checked) {
+        selectedSpotIds = projectSpots.map(s => s.id);
+    } else {
+        selectedSpotIds = [];
+    }
+    // Mettre à jour toutes les lignes et checkboxes individuelles
+    document.querySelectorAll('.spot-select-checkbox').forEach(c => { c.checked = cb.checked; });
+    document.querySelectorAll('tr[data-spot-id]').forEach(row => {
+        row.classList.toggle('spot-selected', cb.checked);
+    });
+    updateSpotsBulkBar();
+}
+
+function clearSpotSelection() {
+    selectedSpotIds = [];
+    document.querySelectorAll('.spot-select-checkbox').forEach(c => { c.checked = false; });
+    const cb = document.getElementById('selectAllSpotsCheckbox');
+    if (cb) { cb.checked = false; cb.indeterminate = false; }
+    document.querySelectorAll('tr[data-spot-id]').forEach(row => row.classList.remove('spot-selected'));
+    updateSpotsBulkBar();
+}
+
+async function deleteSelectedSpots() {
+    if (selectedSpotIds.length === 0) return;
+    if (!confirm(`Supprimer ${selectedSpotIds.length} spot(s) ? Cette action est irréversible.`)) return;
+
+    const idsToDelete = [...selectedSpotIds];
+    projectSpots = projectSpots.filter(s => !idsToDelete.includes(s.id));
+
+    const project = projects.find(p => p.id === currentProjectId);
+    if (project && project.spots) {
+        project.spots = project.spots.filter(s => !idsToDelete.includes(s.id));
+        await saveData();
+    }
+
+    selectedSpotIds = [];
+    renderProjectSpots();
+    showNotification(`${idsToDelete.length} spot(s) supprimé(s)`, 'success');
+}
+
 function renderProjectSpots() {
     // Rendu des spots du projet avec colonne URL CIBLE
     const tbody = document.getElementById('projectSpotsTableBody');
@@ -3119,10 +3195,14 @@ function renderProjectSpots() {
 
     tbody.innerHTML = '';
 
+    // Réinitialiser la sélection à chaque re-rendu
+    selectedSpotIds = [];
+    updateSpotsBulkBar();
+
     if (projectSpots.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="11" style="text-align: center; padding: 3rem; color: #64748b;">
+                <td colspan="12" style="text-align: center; padding: 3rem; color: #64748b;">
                     <i class="fas fa-globe" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                     <p>Aucun spot associé à ce projet</p>
                 </td>
@@ -3133,10 +3213,17 @@ function renderProjectSpots() {
 
     projectSpots.forEach(spot => {
         const row = document.createElement('tr');
+        row.setAttribute('data-spot-id', spot.id);
         const trustFlowClass = getTrustFlowClass(spot.trustFlow);
         const trustFlowWidth = Math.min(spot.trustFlow, 100);
-        
+
         row.innerHTML = `
+            <td>
+                <input type="checkbox" class="spot-select-checkbox"
+                    data-spot-id="${spot.id}"
+                    onclick="toggleSpotSelection(${spot.id})"
+                    title="Sélectionner">
+            </td>
             <td>
                 <div class="project-spot-url-container">
                     <a href="${spot.url}" target="_blank" class="project-spot-url">
