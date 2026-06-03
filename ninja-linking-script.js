@@ -833,6 +833,7 @@ function saveFavorites() {
     localStorage.setItem('favoriteSerpFootprints', JSON.stringify(favoriteSerpFootprints));
     localStorage.setItem('favoriteEreputationFootprints', JSON.stringify(favoriteEreputationFootprints));
     localStorage.setItem('favoriteGeoFootprints', JSON.stringify(favoriteGeoFootprints));
+    localStorage.setItem('favoriteIndexationFootprints', JSON.stringify(favoriteIndexationFootprints));
 }
 
 // Fonction pour basculer l'état favori d'un footprint
@@ -862,6 +863,9 @@ function toggleFavorite(footprint, type) {
             break;
         case 'geo':
             favoritesArray = favoriteGeoFootprints;
+            break;
+        case 'indexation':
+            favoritesArray = favoriteIndexationFootprints;
             break;
         default:
             console.error('❌ Type non reconnu:', type);
@@ -927,6 +931,8 @@ function checkIfFavorite(footprint, type) {
             return favoriteEreputationFootprints.includes(footprint);
         case 'geo':
             return favoriteGeoFootprints.includes(footprint);
+        case 'indexation':
+            return favoriteIndexationFootprints.includes(footprint);
         default:
             return false;
     }
@@ -1179,6 +1185,8 @@ function initializeApp() {
                 toggleIaCategory(card.dataset.category);
             } else if (card.closest('#geo-page')) {
                 toggleGeoCategory(card.dataset.category);
+            } else if (card.closest('#indexation-page')) {
+                toggleIndexationCategory(card.dataset.category);
             } else {
                 toggleCategory(card.dataset.category);
             }
@@ -1351,6 +1359,8 @@ async function switchPage(pageId) {
         console.log('🧠 Page IA chargée');
     } else if (pageId === 'geo') {
         console.log('🌐 Page GEO chargée');
+    } else if (pageId === 'indexation') {
+        console.log('🔎 Page Indexation chargée');
     }
 
     console.log('✅ Changement de page terminé');
@@ -1579,6 +1589,14 @@ const serpFootprintsData = {
         '"mot-clé" AROUND(5) "avis"',
         'related:concurrent.com "mot-clé"',
         '"mot-clé" site:.fr intitle:"guide"'
+    ],
+    'forums-ressources': [
+        '"https://" inurl:forum',
+        '"mot-clé" inurl:forum',
+        '"mot-clé" inurl:/forum/ "lien"',
+        '"mot-clé" inurl:viewtopic',
+        '"mot-clé" inurl:showthread',
+        '"mot-clé" inurl:forum "répondre"'
     ]
 };
 
@@ -2265,6 +2283,62 @@ function updateIaPrompts() {
     }
 }
 
+// ===== DONNÉES FOOTPRINTS INDEXATION =====
+const indexationFootprintsData = {
+    'audit-indexation': [
+        'site:mot-clé',
+        'site:mot-clé inurl:?',
+        'site:mot-clé inurl:/tag/',
+        'site:mot-clé inurl:/category/',
+        'site:mot-clé inurl:/page/',
+        'site:mot-clé inurl:author',
+        'site:mot-clé filetype:pdf',
+        'cache:mot-clé'
+    ],
+    'contenu-duplique': [
+        '"mot-clé" -site:monsite.com',
+        'intitle:"mot-clé" -site:monsite.com',
+        '"mot-clé" inurl:article -site:monsite.com',
+        '"mot-clé" "copié depuis" OR "source :"',
+        '"mot-clé" site:copyscape.com'
+    ],
+    'cannibalisation': [
+        'site:mot-clé intitle:"keyword"',
+        '"mot-clé" site:domaine.com',
+        'intitle:"mot-clé" site:domaine.com',
+        'site:domaine.com "mot-clé" -inurl:domaine.com/page-principale'
+    ],
+    'pages-parasites': [
+        'site:mot-clé "aucun résultat"',
+        'site:mot-clé "page introuvable"',
+        'site:mot-clé inurl:/amp/',
+        'site:mot-clé inurl:print',
+        'site:mot-clé intitle:"résultats de recherche"',
+        'site:mot-clé inurl:?s=',
+        'site:mot-clé inurl:?p='
+    ],
+    'forums-indexation': [
+        '"https://" inurl:forum',
+        'inurl:forum "indexation Google"',
+        'inurl:forum "désindexé" OR "déindexé"',
+        'inurl:forum "Google Search Console" "indexation"',
+        'inurl:forum "robots.txt" "bloqué"',
+        'inurl:forum "crawl" "problème"',
+        'inurl:forum "noindex" site:*.fr'
+    ],
+    'search-console': [
+        '"mot-clé" "erreur d\'indexation"',
+        '"mot-clé" "page exclue" Google',
+        '"mot-clé" "découverte non indexée"',
+        '"mot-clé" site:support.google.com',
+        '"mot-clé" "core web vitals" "échec"',
+        '"mot-clé" "balise noindex" OR "meta noindex"'
+    ]
+};
+
+let selectedIndexationFootprints = [];
+let favoriteIndexationFootprints = JSON.parse(localStorage.getItem('favoriteIndexationFootprints') || '[]');
+
 // ===== FONCTIONS GEO (LLM) =====
 
 function toggleGeoCategory(category) {
@@ -2374,6 +2448,77 @@ function removeGeoFootprint(footprint) {
     } else {
         renderGeoFootprints();
     }
+}
+
+// ===== FONCTIONS INDEXATION =====
+
+function toggleIndexationCategory(category) {
+    const card = document.querySelector(`#indexation-page [data-category="${category}"]`);
+    const section = document.getElementById('indexationFootprintsSection');
+    if (card.classList.contains('selected')) {
+        card.classList.remove('selected');
+        removeIndexationFootprintsByCategory(category);
+    } else {
+        card.classList.add('selected');
+        addIndexationFootprintsByCategory(category);
+    }
+    if (selectedIndexationFootprints.length > 0) {
+        section.style.display = 'block';
+        renderIndexationFootprints();
+    } else {
+        section.style.display = 'none';
+    }
+}
+
+function addIndexationFootprintsByCategory(category) {
+    const footprints = indexationFootprintsData[category] || [];
+    footprints.forEach(fp => {
+        if (!selectedIndexationFootprints.includes(fp)) selectedIndexationFootprints.push(fp);
+    });
+}
+
+function removeIndexationFootprintsByCategory(category) {
+    const footprints = indexationFootprintsData[category] || [];
+    selectedIndexationFootprints = selectedIndexationFootprints.filter(fp => !footprints.includes(fp));
+}
+
+function renderIndexationFootprints() {
+    const list = document.getElementById('indexationFootprintsList');
+    list.innerHTML = '';
+    selectedIndexationFootprints.forEach(footprint => {
+        const item = document.createElement('div');
+        item.className = 'footprint-item';
+        const esc = footprint.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        item.innerHTML = `
+            <input type="checkbox" class="footprint-checkbox" data-footprint="${esc}">
+            <span class="footprint-text">${footprint}</span>
+            <button class="favorite-btn" data-footprint="${esc}" data-type="indexation" title="Ajouter aux favoris">
+                <i class="fas fa-heart"></i>
+            </button>
+        `;
+        list.appendChild(item);
+    });
+    updateAllFavoriteButtons();
+}
+
+function generateIndexationSearches(engine) {
+    const keyword = document.getElementById('indexationKeyword').value.trim();
+    if (!keyword) { alert('Veuillez entrer un mot-clé ou un domaine.'); return; }
+    const checkedBoxes = document.querySelectorAll('#indexationFootprintsList .footprint-checkbox:checked');
+    if (checkedBoxes.length === 0) { alert('Veuillez sélectionner au moins un footprint.'); return; }
+    const searches = Array.from(checkedBoxes).map(cb =>
+        (cb.dataset.footprint || '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/mot-clé/g, keyword)
+    );
+    const baseUrl = engine === 'bing' ? 'https://www.bing.com/search?q=' : 'https://www.google.com/search?q=';
+    searches.forEach(s => window.open(`${baseUrl}${encodeURIComponent(s)}`, '_blank'));
+}
+
+function selectAllIndexationFootprints() {
+    document.querySelectorAll('#indexationFootprintsList .footprint-checkbox').forEach(cb => cb.checked = true);
+}
+
+function deselectAllIndexationFootprints() {
+    document.querySelectorAll('#indexationFootprintsList .footprint-checkbox').forEach(cb => cb.checked = false);
 }
 
 // Fonction pour lancer ChatGPT avec un prompt

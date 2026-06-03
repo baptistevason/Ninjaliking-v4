@@ -267,6 +267,10 @@
                         <i class="fas fa-brain"></i>
                         <span>GEO</span>
                     </button>
+                    <button class="nav-btn" data-page="indexation">
+                        <i class="fas fa-search"></i>
+                        <span>Indexation</span>
+                    </button>
                     <button class="nav-btn" data-page="projects">
                         <i class="fas fa-folder-open"></i>
                         <span>Projets</span>
@@ -528,6 +532,13 @@
                         </div>
                         <h3>⚙️ Opérateurs avancés</h3>
                         <p>AROUND, related:, exclusions</p>
+                    </div>
+                    <div class="category-card" data-category="forums-ressources">
+                        <div class="card-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>💬 Forums & ressources</h3>
+                        <p>Trouver des discussions de forums via URL</p>
                     </div>
                 </div>
 
@@ -832,6 +843,104 @@
                         </div>
                     </div>
                     <div id="iaPromptsList" class="prompts-list"></div>
+                </div>
+            </div>
+
+            <!-- Page Indexation -->
+            <div class="page" id="indexation-page">
+                <div class="page-header">
+                    <h2>Indexation</h2>
+                    <p>Footprints pour auditer l'indexation, détecter le contenu dupliqué et les problèmes techniques</p>
+                </div>
+
+                <div class="search-section">
+                    <div class="search-form">
+                        <input type="text" id="indexationKeyword" placeholder="Domaine (ex: monsite.com) ou mot-clé...">
+                        <button onclick="generateIndexationSearches('google')" class="btn btn-primary">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                        <button onclick="generateIndexationSearches('bing')" class="btn btn-primary">
+                            <i class="fab fa-microsoft"></i> Bing
+                        </button>
+                    </div>
+                </div>
+
+                <div class="categories-grid">
+                    <div class="category-card" data-category="audit-indexation">
+                        <div class="card-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>🔎 Audit d'indexation</h3>
+                        <p>Vérifier les pages indexées, URLs parasites, cache Google</p>
+                    </div>
+                    <div class="category-card" data-category="contenu-duplique">
+                        <div class="card-icon">
+                            <i class="fas fa-clone"></i>
+                        </div>
+                        <h3>📋 Contenu dupliqué</h3>
+                        <p>Détecter les copies et les scrapers de votre contenu</p>
+                    </div>
+                    <div class="category-card" data-category="cannibalisation">
+                        <div class="card-icon">
+                            <i class="fas fa-code-branch"></i>
+                        </div>
+                        <h3>⚔️ Cannibalisation</h3>
+                        <p>Identifier les pages qui se font concurrence sur un même mot-clé</p>
+                    </div>
+                    <div class="category-card" data-category="pages-parasites">
+                        <div class="card-icon">
+                            <i class="fas fa-bug"></i>
+                        </div>
+                        <h3>🐛 Pages parasites</h3>
+                        <p>Trouver les pages inutiles indexées (404, AMP, print, recherche interne...)</p>
+                    </div>
+                    <div class="category-card" data-category="forums-indexation">
+                        <div class="card-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h3>💬 Forums indexation</h3>
+                        <p>Discussions de forums sur les problèmes d'indexation Google</p>
+                    </div>
+                    <div class="category-card" data-category="search-console">
+                        <div class="card-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>📊 Search Console</h3>
+                        <p>Requêtes liées aux erreurs GSC et Core Web Vitals</p>
+                    </div>
+                </div>
+
+                <div id="indexationFootprintsSection" class="footprints-section" style="display: none;">
+                    <div class="footprints-header">
+                        <h3><i class="fas fa-search"></i> Footprints Indexation sélectionnés</h3>
+                        <div class="footprints-actions">
+                            <button class="btn btn-secondary" onclick="selectAllIndexationFootprints()">
+                                <i class="fas fa-check-square"></i> Tout sélectionner
+                            </button>
+                            <button class="btn btn-secondary" onclick="deselectAllIndexationFootprints()">
+                                <i class="fas fa-square"></i> Tout désélectionner
+                            </button>
+                            <button class="btn btn-primary" onclick="showFavorites()">
+                                <i class="fas fa-heart"></i> Mes favoris
+                            </button>
+                        </div>
+                    </div>
+                    <div id="indexationFootprintsList" class="footprints-list"></div>
+                </div>
+
+                <div class="favorites-section" id="indexationFavoritesSection" style="display: none;">
+                    <div class="favorites-header">
+                        <h3><i class="fas fa-heart"></i> Mes Footprints Indexation Favoris</h3>
+                        <div class="favorites-actions">
+                            <button class="btn btn-secondary" onclick="hideFavorites()">
+                                <i class="fas fa-arrow-left"></i> Retour
+                            </button>
+                            <button class="btn btn-danger" onclick="clearAllFavorites()">
+                                <i class="fas fa-trash"></i> Vider les favoris
+                            </button>
+                        </div>
+                    </div>
+                    <div class="favorites-list" id="indexationFavoritesList"></div>
                 </div>
             </div>
 
