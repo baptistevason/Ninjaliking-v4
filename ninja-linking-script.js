@@ -748,13 +748,32 @@ const footprintsData = {
         '"mot-clé" "ajouter un commentaire" "tags HTML autorisés : <a>"'
     ],
     forums: [
+        // --- Signatures historiques (toujours valides, mais en recul) ---
         '"mot-clé" inurl:/forum/ "sujets actifs"',
         '"mot-clé" intitle:"index du forum"',
         '"mot-clé" inurl:forumdisplay.php?fid=',
         '"mot-clé" inurl:viewtopic.php?',
-        '"mot-clé" "powered by vbulletin" | "propulsé par vbulletin"',
-        '"mot-clé" "powered by phpbb" | "propulsé par phpbb"',
-        '"mot-clé" "powered by punbb" | "propulsé par punbb"'
+        '"mot-clé" "powered by vbulletin" OR "propulsé par vbulletin"',
+        '"mot-clé" "powered by phpbb" OR "propulsé par phpbb"',
+        '"mot-clé" "powered by punbb" OR "propulsé par punbb"',
+        // --- Signatures 2026 : moteurs de forums modernes (Discourse, XenForo, Invision…) ---
+        '"mot-clé" "powered by discourse"',
+        '"mot-clé" inurl:/t/ "powered by discourse"',
+        '"mot-clé" "community platform by xenforo"',
+        '"mot-clé" inurl:/threads/ "xenforo"',
+        '"mot-clé" "powered by invision community"',
+        '"mot-clé" "powered by nodebb"',
+        '"mot-clé" "powered by flarum"',
+        '"mot-clé" "powered by mybb"',
+        '"mot-clé" "powered by simple machines"',
+        '"mot-clé" inurl:/forums/topic/ "bbpress"',
+        // --- Forums hébergés gratuits : le plus gros gisement FR ---
+        '"mot-clé" inurl:forumactif.com',
+        '"mot-clé" inurl:forumactif.org',
+        // --- Intentions d'inscription : pages où l'on peut réellement poster ---
+        '"mot-clé" "inscrivez-vous pour répondre"',
+        '"mot-clé" "vous devez être inscrit pour répondre"',
+        '"mot-clé" "rejoindre la discussion" forum'
     ],
     'livres-dor': [
         '"mot-clé" intitle:"livre d\'or" "ajouter un message"',
@@ -787,7 +806,18 @@ const footprintsData = {
         '"mot-clé" inurl:/ressources/ "sites"',
         '"mot-clé" "pages de ressources" "ajouter un lien"',
         '"mot-clé" intitle:"outils recommandés"',
-        '"mot-clé" "liens utiles" inurl:/ressources/'
+        '"mot-clé" "liens utiles" inurl:/ressources/',
+        // --- Awesome lists GitHub : les PR sont acceptées, le lien est suivi ---
+        '"mot-clé" site:github.com intitle:awesome',
+        '"mot-clé" inurl:awesome "pull request"',
+        // --- Pages Notion publiques : très indexées depuis 2024 ---
+        '"mot-clé" site:notion.site',
+        '"mot-clé" site:notion.so "ressources"',
+        // --- Formats éditoriaux qui citent volontiers une marque ---
+        '"mot-clé" intitle:"alternatives"',
+        '"mot-clé" intitle:"meilleurs outils"',
+        '"mot-clé" intitle:"stack" OR intitle:"toolkit"',
+        '"mot-clé" "sources et références"'
     ],
     'podcasts-interviews': [
         '"mot-clé" inurl:/podcast/ "invité"',
@@ -815,6 +845,71 @@ const footprintsData = {
         '"mot-clé" "télécharger notre infographie"',
         '"mot-clé" "selon notre étude" "citer"',
         '"mot-clé" intitle:"baromètre" OR intitle:"observatoire"'
+    ],
+
+    // ============================================================
+    // NOUVEAU 2026 — volumes mesurés sur Google.fr (mot-clé test "seo")
+    // Tous ces footprints ont été vérifiés comme retournant des résultats.
+    // ============================================================
+
+    // Les plateformes UGC dominent désormais les SERP : Reddit est le
+    // 2e résultat le plus visible de Google et ~44 % des citations IA.
+    'plateformes-ugc': [
+        '"mot-clé" site:reddit.com inurl:/comments/',      // 299 000
+        '"mot-clé" site:reddit.com inurl:/r/',
+        '"mot-clé" site:quora.com',                        // 4 320 000
+        '"mot-clé" site:fr.quora.com',                     // 15 600
+        '"mot-clé" site:linkedin.com/posts',               // 1 320 000
+        '"mot-clé" site:linkedin.com/pulse',               // 2 730 000
+        '"mot-clé" site:medium.com',                       // 201 000
+        '"mot-clé" site:substack.com',                     // 30 800
+        '"mot-clé" site:dev.to',                           // 46 700
+        '"mot-clé" site:hashnode.dev',                     // 13 300
+        '"mot-clé" site:indiehackers.com',                 // 91
+        '"mot-clé" site:producthunt.com',                  // 21 600
+        '"mot-clé" site:news.ycombinator.com',             // 23 900
+        '"mot-clé" site:github.com inurl:/issues/',        // 559
+        '"mot-clé" site:stackoverflow.com',                // 46 900
+        '"mot-clé" site:tumblr.com',                       // 301 000
+        '"mot-clé" site:bsky.app'                          // 38 500
+    ],
+
+    // Forums francophones réellement actifs (vérifiés un par un).
+    // Ont été écartés car morts ou vides : forum-auto/Caradisiac (410),
+    // Audiofanzine (503), boursorama.com/forum, mieuxaider.fr.
+    'forums-fr-2026': [
+        '"mot-clé" site:forumactif.com',                   // 4 030 — hébergeur n°1 FR
+        '"mot-clé" site:doctissimo.fr forum',              // 3 390
+        '"mot-clé" site:jeuxvideo.com/forums',             // 2 640
+        '"mot-clé" site:commentcamarche.net/forum',        // 990
+        '"mot-clé" site:forum.hardware.fr',                // 448
+        '"mot-clé" site:zestedesavoir.com',                // 323
+        '"mot-clé" site:developpez.net/forums',            // 311
+        '"mot-clé" site:forumactif.org',                   // 194
+        '"mot-clé" site:droit-finances.net',               // 88
+        '"mot-clé" site:routard.com/forums',               // 78
+        '"mot-clé" site:forums.futura-sciences.com',       // 52
+        '"mot-clé" site:voyageforum.com',                  // 33
+        '"mot-clé" site:forumfr.com',                      // 31
+        '"mot-clé" site:aufeminin.com/forum',              // 29
+        '"mot-clé" site:linternaute.com/forum'             // 9
+    ],
+
+    // Annuaires, comparateurs et plateformes d'avis : le lien de fiche
+    // est souvent suivi et la page se positionne sur le nom de marque.
+    'annuaires-avis-2026': [
+        '"mot-clé" site:pagesjaunes.fr',                   // 4 320 000
+        '"mot-clé" site:clutch.co',                        // 146 000
+        '"mot-clé" site:sortlist.fr',                      // 41 400
+        '"mot-clé" site:cylex-locale.fr',                  // 9 460
+        '"mot-clé" site:alternativeto.net',                // 8 040
+        '"mot-clé" site:fr.trustpilot.com',                // 4 740
+        '"mot-clé" site:118000.fr',                        // 1 990
+        '"mot-clé" site:gralon.net',                       // 980
+        '"mot-clé" site:justacote.com',                    // 717
+        '"mot-clé" site:petitfute.com',                    // 469
+        '"mot-clé" site:avis-verifies.com',                // 183
+        '"mot-clé" site:hoodspot.fr'                       // 107
     ]
 };
 
@@ -1417,11 +1512,15 @@ function renderFootprints() {
         
         item.innerHTML = `
             <input type="checkbox" class="footprint-checkbox" data-footprint="${escapedFootprint}">
-            <span class="footprint-text">${footprint}</span>
+            <span class="footprint-text"></span>
             <button class="favorite-btn" data-footprint="${escapedFootprint}" data-type="ninjalinking" title="Ajouter aux favoris">
                 <i class="fas fa-heart"></i>
             </button>
         `;
+        // textContent et non innerHTML : certains footprints contiennent des
+        // chevrons ou des guillemets (ex. "tags HTML autorisés : <a>") qui
+        // seraient sinon interprétés comme du balisage et disparaîtraient.
+        item.querySelector('.footprint-text').textContent = footprint;
         footprintsList.appendChild(item);
     });
     
@@ -2293,7 +2392,11 @@ const indexationFootprintsData = {
         'site:mot-clé inurl:/page/',
         'site:mot-clé inurl:author',
         'site:mot-clé filetype:pdf',
-        'cache:mot-clé'
+        // "cache:" a été supprimé par Google en 2024. Remplacé par des
+        // signatures de pages indexées qu'on ne veut pas voir remonter.
+        'site:mot-clé inurl:/search',
+        'site:mot-clé inurl:/feed/',
+        'site:mot-clé intitle:"index of"'
     ],
     'contenu-duplique': [
         '"mot-clé" -site:monsite.com',
