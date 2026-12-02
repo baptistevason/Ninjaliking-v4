@@ -24,9 +24,13 @@ if (editSel) {
   ok('  options = SEO / E-Réputation / GEO', JSON.stringify(opts) === JSON.stringify(['SEO','E-Réputation','GEO']), opts.join(' | '));
 }
 
-// 3. Objectif GEO dispo au niveau projet (creation + edition)
-const geoProject = (html.match(/<option value="GEO">GEO<\/option>/g) || []).length;
-ok('GEO ajoute aux objectifs projet', geoProject === 4, geoProject + ' occurrences (2 modales + 2 selects spot)');
+// 3. Objectif GEO dispo partout (2 projets + 2 spots + 1 catalogue)
+const geoCount = (html.match(/<option value="GEO">GEO<\/option>/g) || []).length;
+ok('GEO propose dans les 5 selects', geoCount === 5, geoCount + ' occurrences');
+for (const id of ['projectObjective', 'editProjectObjective', 'spotObjective', 'editSpotObjective', 'siteObjective']) {
+  const m = html.match(new RegExp(`<select id="${id}"[^>]*>([\\s\\S]*?)</select>`));
+  ok('  ' + id + ' propose GEO', !!m && /value="GEO"/.test(m[1]));
+}
 
 // 4. En-tete du tableau
 const thead = html.match(/<table class="project-spots-table" id="projectSpotsTable">[\s\S]*?<\/thead>/)[0];

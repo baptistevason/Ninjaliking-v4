@@ -1,0 +1,10 @@
+feat(catalogue): objectif SEO / E-Réputation / GEO sur les sites
+
+- Select "Objectif du site" dans le formulaire du catalogue
+- Colonne OBJECTIF dans le tableau (badge, triable)
+- Colonne objectif mappée vers Supabase, avec repli automatique
+  si la migration SQL n'est pas encore exécutée
+- Ajout d'un site à un projet : le spot hérite de l'objectif du site
+- Import/export CSV et Excel : colonne Objectif optionnelle
+- Migration add-objectif-sites-column.sql + vérificateur mis à jour
+- Tri du catalogue lu depuis les en-têtes (plus de décalage)

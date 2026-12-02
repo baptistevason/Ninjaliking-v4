@@ -3940,6 +3940,7 @@ function openSiteModal(siteId = null) {
         if (site) {
             document.getElementById('siteUrl').value = site.url;
             document.getElementById('siteType').value = site.type;
+            document.getElementById('siteObjective').value = site.objectif || 'SEO';
             document.getElementById('siteTheme').value = site.theme;
             document.getElementById('siteTraffic').value = site.traffic || '';
             document.getElementById('siteTrustFlow').value = site.trustFlow || '';
@@ -4174,6 +4175,7 @@ async function saveSite(e) {
 
     const url = document.getElementById('siteUrl').value.trim();
     const type = document.getElementById('siteType').value;
+    const objectif = document.getElementById('siteObjective').value;
     const theme = document.getElementById('siteTheme').value;
     const traffic = parseInt(document.getElementById('siteTraffic').value) || 0;
     const trustFlow = parseInt(document.getElementById('siteTrustFlow').value) || 0;
@@ -4191,6 +4193,7 @@ async function saveSite(e) {
     const siteData = {
         url,
         type,
+        objectif,
         theme,
         traffic,
         trustFlow,
@@ -4280,7 +4283,7 @@ function renderSites() {
     if (!isAuthenticated) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="10" style="text-align: center; padding: 3rem; color: #64748b;">
+                <td colspan="11" style="text-align: center; padding: 3rem; color: #64748b;">
                     <i class="fas fa-lock" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                     <p>Accès restreint - Connexion requise</p>
                     <button class="btn btn-primary" onclick="switchPage('homepage')" style="margin-top: 1rem;">
@@ -4301,7 +4304,7 @@ function renderSites() {
     if (filteredSites.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="10" style="text-align: center; padding: 3rem; color: #64748b;">
+                <td colspan="11" style="text-align: center; padding: 3rem; color: #64748b;">
                     <i class="fas fa-database" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                     <p>Aucun site dans le catalogue</p>
                 </td>
@@ -4329,6 +4332,7 @@ function renderSites() {
                 </div>
             </td>
             <td><span class="type-tag">${site.type}</span></td>
+            <td>${site.objectif ? renderSpotObjectif(site.objectif) : '<span style="color: #94a3b8;">—</span>'}</td>
             <td>${site.theme}</td>
             <td>${formatNumber(site.traffic)}</td>
             <td>
@@ -4648,6 +4652,8 @@ async function addSitesToProject() {
             projectId: projectId,
             url: site.url,
             type: site.type,
+            // L'objectif suit le site ; à défaut, celui du projet
+            objectif: site.objectif || project.objective || 'SEO',
             theme: site.theme,
             trustFlow: site.trustFlow || 0,
             traffic: site.traffic || 0,
@@ -4879,7 +4885,7 @@ function parseExcel(excelBuffer) {
         // Récupérer les en-têtes (première ligne)
         const headers = jsonData[0].map(h => h ? h.toString().trim() : '');
         
-        const expectedHeaders = ['URL', 'Type', 'Thématique', 'Trafic', 'Trust Flow', 'TTF', 'Follow'];
+        const expectedHeaders = ['URL', 'Type', 'Thématique', 'Trafic', 'Trust Flow', 'TTF', 'Follow', 'Objectif'];
         
         // Vérification plus flexible des en-têtes
         const hasRequiredHeaders = expectedHeaders.slice(0, 3).every(header => 
@@ -4896,6 +4902,7 @@ function parseExcel(excelBuffer) {
         // Parser les données
         csvData = [];
         let validRows = 0;
+        const objectifIdx = headers.findIndex(h => h.toLowerCase() === 'objectif');
         
         for (let i = 1; i < jsonData.length; i++) {
             const row = jsonData[i];
@@ -4907,7 +4914,10 @@ function parseExcel(excelBuffer) {
                     traffic: parseInt(row[3]) || 0,
                     trustFlow: parseInt(row[4]) || 0,
                     ttf: row[5] ? row[5].toString().trim() : '',
-                    follow: row[6] ? row[6].toString().trim() : ''
+                    follow: row[6] ? row[6].toString().trim() : '',
+                    objectif: objectifIdx >= 0 && row[objectifIdx]
+                        ? normalizeObjectif(row[objectifIdx])
+                        : null
                 };
                 
                 // Validation basique
@@ -4942,13 +4952,16 @@ function parseCSV(csvText) {
 
     // Parser la première ligne (en-têtes)
     const headers = parseCSVLine(lines[0]);
-    const expectedHeaders = ['URL', 'Type', 'Thématique', 'Trafic', 'Trust Flow', 'TTF', 'Follow'];
+    const expectedHeaders = ['URL', 'Type', 'Thématique', 'Trafic', 'Trust Flow', 'TTF', 'Follow', 'Objectif'];
     
     // Vérifier que les en-têtes correspondent
     if (!headers.every(header => expectedHeaders.includes(header.trim()))) {
         alert('Format CSV invalide. Les colonnes attendues sont: ' + expectedHeaders.join(', '));
         return;
     }
+
+    // Colonne Objectif optionnelle, repérée par son nom
+    const objectifIdx = headers.findIndex(h => h.trim().toLowerCase() === 'objectif');
 
     // Parser les données
     csvData = [];
@@ -4962,7 +4975,10 @@ function parseCSV(csvText) {
                 traffic: parseInt(values[3]) || 0,
                 trustFlow: parseInt(values[4]) || 0,
                 ttf: values[5].trim(),
-                follow: values[6].trim()
+                follow: values[6].trim(),
+                objectif: objectifIdx >= 0 && values[objectifIdx]
+                    ? normalizeObjectif(values[objectifIdx])
+                    : null
             };
             
             // Validation basique
@@ -5121,9 +5137,9 @@ async function importCSVData() {
 }
 
 function downloadCSVModel() {
-    const csvContent = 'URL,Type,Thématique,Trafic,Trust Flow,TTF,Follow\n' +
-                      'https://exemple.com,Forum,Business,10000,50,Business,Oui\n' +
-                      'https://test.fr,Blog,Technologie,5000,30,Technologie,Non';
+    const csvContent = 'URL,Type,Thématique,Trafic,Trust Flow,TTF,Follow,Objectif\n' +
+                      'https://exemple.com,Forum,Business,10000,50,Business,Oui,SEO\n' +
+                      'https://test.fr,Blog,Technologie,5000,30,Technologie,Non,GEO';
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const link = document.createElement('a');
@@ -5138,7 +5154,7 @@ function downloadExcelModel() {
         SheetNames: ['Sites', 'Types', 'Thématiques', 'Instructions'],
         Sheets: {
             'Sites': {
-                '!ref': 'A1:G6',
+                '!ref': 'A1:H6',
                 A1: { v: 'URL', t: 's' },
                 B1: { v: 'Type', t: 's' },
                 C1: { v: 'Thématique', t: 's' },
@@ -5146,6 +5162,12 @@ function downloadExcelModel() {
                 E1: { v: 'Trust Flow', t: 's' },
                 F1: { v: 'TTF', t: 's' },
                 G1: { v: 'Follow', t: 's' },
+                H1: { v: 'Objectif', t: 's' },
+                H2: { v: 'SEO', t: 's' },
+                H3: { v: 'GEO', t: 's' },
+                H4: { v: 'SEO', t: 's' },
+                H5: { v: 'E-Réputation', t: 's' },
+                H6: { v: 'GEO', t: 's' },
                 A2: { v: 'https://exemple-forum.com', t: 's' },
                 B2: { v: 'Forum', t: 's' },
                 C2: { v: 'Business', t: 's' },
@@ -5278,14 +5300,15 @@ function exportToExcel() {
         SheetNames: ['Catalogue_Sites'],
         Sheets: {
             'Catalogue_Sites': {
-                '!ref': 'A1:G' + (sites.length + 1),
+                '!ref': 'A1:H' + (sites.length + 1),
                 A1: { v: 'URL', t: 's' },
                 B1: { v: 'Type', t: 's' },
                 C1: { v: 'Thématique', t: 's' },
                 D1: { v: 'Trafic', t: 's' },
                 E1: { v: 'Trust Flow', t: 's' },
                 F1: { v: 'TTF', t: 's' },
-                G1: { v: 'Follow', t: 's' }
+                G1: { v: 'Follow', t: 's' },
+                H1: { v: 'Objectif', t: 's' }
             }
         }
     };
@@ -5300,6 +5323,7 @@ function exportToExcel() {
         workbook.Sheets['Catalogue_Sites'][`E${row}`] = { v: site.trustFlow || 0, t: 'n' };
         workbook.Sheets['Catalogue_Sites'][`F${row}`] = { v: site.ttf || '', t: 's' };
         workbook.Sheets['Catalogue_Sites'][`G${row}`] = { v: site.follow || '', t: 's' };
+        workbook.Sheets['Catalogue_Sites'][`H${row}`] = { v: site.objectif || '', t: 's' };
     });
 
     // Convertir en format Excel binaire
@@ -5997,16 +6021,12 @@ function getCellValue(row, column) {
 }
 
 function getColumnIndex(column) {
-    const columnMap = {
-        'url': 1,
-        'type': 2,
-        'theme': 3,
-        'traffic': 4,
-        'trustFlow': 5,
-        'ttf': 6,
-        'follow': 7
-    };
-    return columnMap[column] || 0;
+    // Index lu depuis l'en-tête : insensible aux colonnes ajoutées ou retirées
+    const headers = document.querySelectorAll('#catalogTable thead th');
+    for (let i = 0; i < headers.length; i++) {
+        if (headers[i].dataset.sort === column) return i;
+    }
+    return 0;
 }
 
 function updateSortIndicators() {

@@ -45,6 +45,11 @@
             <div id="publication-goal-details">Vérification...</div>
         </div>
         
+        <div class="migration-item" id="migration-objectif-sites">
+            <h3>🎯 Migration Objectif des sites (SEO / E-Réputation / GEO)</h3>
+            <div id="objectif-sites-details">Vérification...</div>
+        </div>
+        
         <div class="migration-item" id="migration-rls">
             <h3>🔐 Vérification RLS</h3>
             <div id="rls-details">Vérification...</div>
@@ -125,6 +130,9 @@
             // Vérifier la colonne publication_goal
             await checkPublicationGoalColumn();
             
+            // Vérifier la colonne objectif sur les sites
+            await checkObjectifSiteColumn();
+            
             // Vérifier RLS
             await checkRLS();
             
@@ -184,6 +192,29 @@
                 }
             } catch (error) {
                 updateMigration('migration-notes', false, 'Erreur vérification notes', error.message);
+            }
+        }
+        
+        async function checkObjectifSiteColumn() {
+            try {
+                const { data, error } = await supabase
+                    .from('sites')
+                    .select('objectif')
+                    .limit(1);
+                
+                if (error) {
+                    if (error.message.includes('objectif')) {
+                        updateMigration('migration-objectif-sites', false, 'Colonne objectif manquante', 
+                            'Exécutez le script add-objectif-sites-column.sql dans l\'éditeur SQL de Supabase');
+                    } else {
+                        throw error;
+                    }
+                } else {
+                    updateMigration('migration-objectif-sites', true, 'Colonne objectif présente', 
+                        'Migration objectif des sites appliquée');
+                }
+            } catch (error) {
+                updateMigration('migration-objectif-sites', false, 'Erreur vérification objectif', error.message);
             }
         }
         
@@ -273,6 +304,28 @@ CREATE INDEX idx_projects_budget ON projects(budget) WHERE budget > 0;
 -- Ajouter la colonne notes à la table sites
 ALTER TABLE sites 
 ADD COLUMN notes TEXT;
+                </div>
+                
+                <h4>🎯 Script Objectif des sites (add-objectif-sites-column.sql)</h4>
+                <div class="sql-code">
+-- Objectif d'un site du catalogue : SEO / E-Réputation / GEO
+ALTER TABLE sites
+ADD COLUMN IF NOT EXISTS objectif VARCHAR(20) DEFAULT NULL;
+
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'sites_objectif_check'
+    ) THEN
+        ALTER TABLE sites
+        ADD CONSTRAINT sites_objectif_check
+        CHECK (objectif IN ('SEO', 'E-Réputation', 'GEO') OR objectif IS NULL);
+    END IF;
+END $$;
+
+CREATE INDEX IF NOT EXISTS idx_sites_objectif
+ON sites(objectif)
+WHERE objectif IS NOT NULL;
                 </div>
                 
                 <h4>🎯 Script Publication Goal (add-publication-goal-column.sql)</h4>

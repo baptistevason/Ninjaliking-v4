@@ -407,6 +407,16 @@ class SupabaseService {
     }
 
     // ============ SITES (PUBLIC) ============
+    // Détecte une colonne absente en base : permet de continuer à
+    // fonctionner si la migration SQL n'a pas encore été exécutée.
+    _isMissingColumn(error, column) {
+        if (!error) return false;
+        const msg = [error.message, error.details, error.hint]
+            .filter(Boolean).join(' ').toLowerCase();
+        return msg.includes(column.toLowerCase()) &&
+               /column|colonne|schema cache|does not exist|n'existe pas/.test(msg);
+    }
+
     async saveSite(site) {
         this.checkInitialized();
         
@@ -424,21 +434,33 @@ class SupabaseService {
                 ttf: site.ttf || 'Généraliste',
                 follow: site.follow || 'Oui',
                 notes: site.notes || '',
+                objectif: site.objectif || null,
                 created_by: this.currentUser.id
             };
 
-            // Upsert pour éviter les doublons sur l'URL (public)
-            const { data, error } = await this.supabase
+            const runUpsert = (payload) => this.supabase
                 .from('sites')
-                .upsert([siteData], { onConflict: 'url' })
+                .upsert([payload], { onConflict: 'url' })
                 .select()
                 .single();
+
+            // Upsert pour éviter les doublons sur l'URL (public)
+            let { data, error } = await runUpsert(siteData);
+
+            if (error && this._isMissingColumn(error, 'objectif')) {
+                // Migration add-objectif-sites-column.sql pas encore passée :
+                // on sauvegarde sans la colonne plutôt que de bloquer l'utilisateur.
+                console.warn('⚠️ Colonne sites.objectif absente — migration SQL à exécuter');
+                const { objectif, ...sansObjectif } = siteData;
+                ({ data, error } = await runUpsert(sansObjectif));
+            }
 
             if (error) throw error;
             
             return {
                 ...data,
                 trustFlow: data.trust_flow,
+                objectif: data.objectif || null,
                 notes: data.notes || '',
                 createdAt: data.created_at
             };
@@ -464,19 +486,30 @@ class SupabaseService {
                 trust_flow: site.trustFlow || 0,
                 ttf: site.ttf || 'Généraliste',
                 follow: site.follow || 'Oui',
+                objectif: site.objectif || null,
                 created_by: this.currentUser.id
             }));
 
-            const { data, error } = await this.supabase
+            const runUpsert = (payload) => this.supabase
                 .from('sites')
-                .upsert(sitesData, { onConflict: 'url' })
+                .upsert(payload, { onConflict: 'url' })
                 .select();
+
+            let { data, error } = await runUpsert(sitesData);
+
+            if (error && this._isMissingColumn(error, 'objectif')) {
+                console.warn('⚠️ Colonne sites.objectif absente — migration SQL à exécuter');
+                ({ data, error } = await runUpsert(
+                    sitesData.map(({ objectif, ...rest }) => rest)
+                ));
+            }
 
             if (error) throw error;
             
             return data.map(site => ({
                 ...site,
                 trustFlow: site.trust_flow,
+                objectif: site.objectif || null,
                 notes: site.notes || '',
                 createdAt: site.created_at
             }));
