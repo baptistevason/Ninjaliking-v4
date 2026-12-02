@@ -910,6 +910,82 @@ const footprintsData = {
         '"mot-clé" site:petitfute.com',                    // 469
         '"mot-clé" site:avis-verifies.com',                // 183
         '"mot-clé" site:hoodspot.fr'                       // 107
+    ],
+
+    // ============================================================
+    // CMS & plateformes de publication libre (2026)
+    // Cible : sites où l'on crée un compte et publie soi-même,
+    // donc où poser un lien est immédiat (pas de prospection).
+    // Volumes mesurés sur Google.fr, mot-clé test "seo".
+    // ============================================================
+    'cms-publication-2026': [
+        // --- Blogs et sites gratuits, création de compte immédiate ---
+        '"mot-clé" site:blogspot.com',                     // 778 000
+        '"mot-clé" site:wordpress.com',                    // 607 000
+        '"mot-clé" site:weebly.com',                       // 530 000
+        '"mot-clé" site:webflow.io',                       // 111 000
+        '"mot-clé" site:wixsite.com',                      // 49 100
+        '"mot-clé" site:strikingly.com',                   // 25 600
+        '"mot-clé" site:framer.website',                   // 12 000
+        '"mot-clé" site:carrd.co',                         // 1 740
+        '"mot-clé" site:jimdosite.com',                    // 1 110
+        '"mot-clé" site:sites.google.com',                 // 89
+        // --- Blogs FR : inscription libre, audience francophone ---
+        '"mot-clé" site:canalblog.com',                    // 251 000
+        '"mot-clé" site:eklablog.com',                     // 30 400
+        '"mot-clé" site:over-blog.com',                    // 14 000
+        '"mot-clé" site:centerblog.net',                   // 10 600
+        '"mot-clé" site:blog4ever.com',                    // 6 850
+        '"mot-clé" site:unblog.fr',                        // 1 160
+        '"mot-clé" site:vefblog.net',                      // 34
+        // --- Newsletters indexées par Google ---
+        '"mot-clé" site:beehiiv.com',                      // 13 000
+        '"mot-clé" site:ghost.io',                         // 3 500
+        // --- Wikis : création de wiki libre, pages indexées ---
+        '"mot-clé" site:wikidot.com',                      // 175 000
+        '"mot-clé" site:fandom.com',                       // 88 300
+        '"mot-clé" site:miraheze.org',                     // 4 860
+        // --- Documentation publique ---
+        '"mot-clé" site:gitbook.io',                       // 9 740
+        '"mot-clé" site:hackmd.io'                         // 3 340
+    ],
+
+    // Champs de formulaire qui acceptent explicitement du HTML.
+    // C'est le filtre qualité n°1 : une page qui affiche "Balises HTML
+    // autorisées : <a>" accepte un vrai lien <a href> suivi.
+    'champs-html-ouverts': [
+        '"mot-clé" "Allowed HTML tags: <a>"',              // 90
+        '"mot-clé" "Balises HTML autorisées : <a>"',       // 84
+        '"mot-clé" "Laisser un commentaire" "Site web"'    // 77
+    ],
+
+    // ============================================================
+    // CHEMINS WILDCARD — la technique de l'ebook, revalidée en 2026.
+    // "site:*/chemin" cible un CHEMIN sur tous les domaines à la fois.
+    // Contrairement à inurl:, Google ne le bride pas : sur la même requête,
+    // site:*/viewtopic renvoie 637 000 résultats là où inurl:viewtopic
+    // n'en renvoie que 95. C'est le meilleur levier du lot.
+    // ============================================================
+    'chemins-wildcard': [
+        '"mot-clé" site:*/t/',                             // 7 100 000 — Discourse
+        '"mot-clé" site:*/threads/',                       // 2 000 000 — XenForo
+        '"mot-clé" site:*/viewtopic',                      // 637 000 — phpBB
+        '"mot-clé" site:*/showthread',                     // 361 000 — vBulletin
+        '"mot-clé" site:*/guestbook',                      // 55 900 — livres d'or
+        '"mot-clé" site:*/user/register'                   // 4 280 — inscriptions
+    ],
+
+    // Surfaces de publication qui passent sous les radars du link building
+    // classique : documents, podcasts, portfolios et pages link-in-bio.
+    'surfaces-publication-2026': [
+        '"mot-clé" site:scribd.com',                       // 3 230 000
+        '"mot-clé" site:slideshare.net',                   // 1 130 000
+        '"mot-clé" site:behance.net',                      // 181 000
+        '"mot-clé" site:linktr.ee',                        // 21 900
+        '"mot-clé" site:calameo.com',                      // 21 000
+        '"mot-clé" site:buzzsprout.com',                   // 13 400
+        '"mot-clé" site:podbean.com',                      // 5 520
+        '"mot-clé" site:beacons.ai'                        // 4 110
     ]
 };
 
@@ -1850,6 +1926,7 @@ const geoFootprintsData = {
     ],
     'perplexity-gemini': [
         '"mot-clé" site:perplexity.ai',
+        '"mot-clé" site:chatgpt.com',
         '"mot-clé" "AI Overview" OR "aperçu IA"',
         '"mot-clé" "intelligence artificielle" "selon"',
         '"mot-clé" "ChatGPT" OR "Gemini" "recommande"',
