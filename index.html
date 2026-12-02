@@ -1256,6 +1256,7 @@
                                         <option value="">Sélectionner un objectif</option>
                                         <option value="SEO">Référencement</option>
                                         <option value="E-Réputation">E-Réputation</option>
+                                        <option value="GEO">GEO</option>
                                     </select>
                                 </div>
                                 <div class="form-group">
@@ -1495,6 +1496,7 @@
                                         <th class="sortable" data-sort="url" onclick="sortSpotsTable('url')">SITE</th>
                                         <th>URL CIBLE</th>
                                         <th class="sortable" data-sort="type" onclick="sortSpotsTable('type')">TYPE</th>
+                                        <th class="sortable" data-sort="objectif" onclick="sortSpotsTable('objectif')">OBJECTIF</th>
                                         <th class="sortable" data-sort="theme" onclick="sortSpotsTable('theme')">THÉMATIQUE</th>
                                         <th class="sortable" data-sort="trustFlow" onclick="sortSpotsTable('trustFlow')">TF</th>
                                         <th class="sortable" data-sort="traffic" onclick="sortSpotsTable('traffic')">TRAFIC</th>
@@ -1657,6 +1659,7 @@
                             <option value="">Sélectionner un objectif</option>
                             <option value="SEO">Référencement</option>
                             <option value="E-Réputation">E-Réputation</option>
+                            <option value="GEO">GEO</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1751,6 +1754,14 @@
                             <option value="E-commerce">E-commerce</option>
                             <option value="Réseau social">Réseau social</option>
                             <option value="Vitrine">Vitrine</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="spotObjective">Objectif du spot</label>
+                        <select id="spotObjective">
+                            <option value="SEO">SEO</option>
+                            <option value="E-Réputation">E-Réputation</option>
+                            <option value="GEO">GEO</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -1858,6 +1869,14 @@
                             <option value="E-commerce">E-commerce</option>
                             <option value="Réseau social">Réseau social</option>
                             <option value="Vitrine">Vitrine</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="editSpotObjective">Objectif du spot</label>
+                        <select id="editSpotObjective">
+                            <option value="SEO">SEO</option>
+                            <option value="E-Réputation">E-Réputation</option>
+                            <option value="GEO">GEO</option>
                         </select>
                     </div>
                     <div class="form-group">

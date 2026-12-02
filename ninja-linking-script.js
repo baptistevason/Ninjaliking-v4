@@ -3502,6 +3502,30 @@ async function deleteSelectedSpots() {
     showNotification(`${idsToDelete.length} spot(s) supprimé(s)`, 'success');
 }
 
+// Badge d'objectif : SEO / E-Réputation / GEO
+function normalizeObjectif(value) {
+    const v = String(value || '')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    if (/^(geo|aeo|llm|generative)/.test(v)) return 'GEO';
+    if (/^(e[\s-]?reputation|reputation)/.test(v)) return 'E-Réputation';
+    return 'SEO'; // SEO, Référencement, vide ou valeur inconnue
+}
+
+function getObjectifClass(objectif) {
+    const v = String(objectif || 'SEO')
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z]/g, '');
+    return 'spot-objectif-' + (v || 'seo');
+}
+
+function renderSpotObjectif(objectif) {
+    const label = objectif || 'SEO';
+    return `<span class="spot-objectif-badge ${getObjectifClass(label)}">${label}</span>`;
+}
+
 function renderProjectSpots() {
     // Rendu des spots du projet avec colonne URL CIBLE
     const tbody = document.getElementById('projectSpotsTableBody');
@@ -3527,7 +3551,7 @@ function renderProjectSpots() {
     if (projectSpots.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="12" style="text-align: center; padding: 3rem; color: #64748b;">
+                <td colspan="13" style="text-align: center; padding: 3rem; color: #64748b;">
                     <i class="fas fa-globe" style="font-size: 2rem; margin-bottom: 1rem; opacity: 0.5;"></i>
                     <p>Aucun spot associé à ce projet</p>
                 </td>
@@ -3565,6 +3589,7 @@ function renderProjectSpots() {
                 </a>` : '<span style="color: #94a3b8;">-</span>'}
             </td>
             <td><span class="project-spot-type">${spot.type}</span></td>
+            <td>${renderSpotObjectif(spot.objectif)}</td>
             <td><span class="project-spot-theme">${spot.theme}</span></td>
             <td>
                 <div class="project-spot-trust-flow">
@@ -3658,7 +3683,14 @@ function openAddSpotModal() {
     
     // Réinitialiser le formulaire
     form.reset();
-    
+
+    // Pré-remplir l'objectif avec celui du projet, pour éviter la saisie répétée
+    const project = projects.find(p => p.id === currentProjectId);
+    const objectifSelect = document.getElementById('spotObjective');
+    if (objectifSelect) {
+        objectifSelect.value = (project && project.objective) || 'SEO';
+    }
+
     modal.style.display = 'block';
 }
 
@@ -3672,6 +3704,7 @@ async function saveNewSpot(e) {
     const url = document.getElementById('spotUrl').value.trim();
     const targetUrl = document.getElementById('spotTargetUrl').value.trim();
     const type = document.getElementById('spotType').value;
+    const objectif = document.getElementById('spotObjective').value;
     const theme = document.getElementById('spotTheme').value;
     const trustFlow = parseInt(document.getElementById('spotTrustFlow').value) || 0;
     const traffic = parseInt(document.getElementById('spotTraffic').value) || 0;
@@ -3699,6 +3732,7 @@ async function saveNewSpot(e) {
         url: url,
         targetUrl: targetUrl || null,
         type: type,
+        objectif: objectif,
         theme: theme,
         traffic: traffic,
         trustFlow: trustFlow,
@@ -5511,6 +5545,7 @@ function processExcelData(jsonData) {
                 projectId: currentProjectId,
                 url: row[headers.indexOf('URL')]?.toString().trim() || '',
                 type: row[headers.indexOf('Type')]?.toString().trim() || 'Forum',
+                objectif: normalizeObjectif(row[headers.indexOf('Objectif')]),
                 theme: row[headers.indexOf('Thématique')]?.toString().trim() || 'Généraliste',
                 trustFlow: parseInt(row[headers.indexOf('Trust Flow')]) || 0,
                 traffic: parseInt(row[headers.indexOf('Trafic')]) || 0,
@@ -6057,17 +6092,13 @@ function getSpotCellValue(row, column) {
 }
 
 function getSpotColumnIndex(column) {
-    const columnMap = {
-        'url': 0,
-        'type': 1,
-        'theme': 2,
-        'trustFlow': 3,
-        'traffic': 4,
-        'ttf': 5,
-        'publicationDate': 6,
-        'status': 7
-    };
-    return columnMap[column] || 0;
+    // Index calculé depuis l'en-tête (data-sort) plutôt que codé en dur :
+    // le tableau commence par la case à cocher, donc tout décalage faussait le tri.
+    const headers = document.querySelectorAll('#projectSpotsTable thead th');
+    for (let i = 0; i < headers.length; i++) {
+        if (headers[i].dataset.sort === column) return i;
+    }
+    return 0;
 }
 
 function updateSpotsSortIndicators() {
@@ -6106,6 +6137,7 @@ function exportProjectSpotsToExcel() {
         'Site': spot.url,
         'URL Cible': spot.targetUrl || '',
         'Type': spot.type || '',
+        'Objectif': spot.objectif || 'SEO',
         'Thématique': spot.theme || '',
         'Trust Flow': spot.trustFlow || 0,
         'Trafic': spot.traffic || 0,
@@ -6123,6 +6155,7 @@ function exportProjectSpotsToExcel() {
         { wch: 30 }, // Site
         { wch: 30 }, // URL Cible
         { wch: 12 }, // Type
+        { wch: 14 }, // Objectif
         { wch: 15 }, // Thématique
         { wch: 12 }, // Trust Flow
         { wch: 12 }, // Trafic
@@ -6162,6 +6195,7 @@ function editProjectSpot(spotId) {
     document.getElementById('editSpotUrl').value = spot.url || '';
     document.getElementById('editSpotTargetUrl').value = spot.targetUrl || '';
     document.getElementById('editSpotType').value = spot.type || 'Forum';
+    document.getElementById('editSpotObjective').value = spot.objectif || 'SEO';
     document.getElementById('editSpotTheme').value = spot.theme || 'Business & Marketing';
     document.getElementById('editSpotTrustFlow').value = spot.trustFlow || 0;
     document.getElementById('editSpotTraffic').value = spot.traffic || 0;
@@ -6192,6 +6226,7 @@ async function saveEditedSpot(e) {
     const url = form.editSpotUrl.value.trim();
     const targetUrl = form.editSpotTargetUrl.value.trim();
     const type = form.editSpotType.value;
+    const objectif = form.editSpotObjective.value;
     const theme = form.editSpotTheme.value;
     const trustFlow = parseInt(form.editSpotTrustFlow.value) || 0;
     const traffic = parseInt(form.editSpotTraffic.value) || 0;
@@ -6217,6 +6252,7 @@ async function saveEditedSpot(e) {
         url: url,
         targetUrl: targetUrl || null,
         type: type,
+        objectif: objectif,
         theme: theme,
         trustFlow: trustFlow,
         traffic: traffic,
